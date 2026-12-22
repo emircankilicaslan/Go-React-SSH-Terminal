@@ -30,6 +30,11 @@ func newApp(cfg Config, db *gorm.DB) (*App, error) {
 
 func (a *App) routes() *gin.Engine {
 	r := gin.New()
+	// Gin varsayılan olarak her istemcinin X-Forwarded-For başlığına güvenir; bu, IP bazlı giriş sınırını
+	// sahte başlıkla aşılabilir kılar. Önde ters vekil olmadığından istemci IP'si bağlantıdan alınır.
+	if err := r.SetTrustedProxies(nil); err != nil {
+		log.Fatalf("vekil ayarı: %v", err)
+	}
 	r.Use(gin.Recovery(), gin.Logger(), a.cors())
 
 	r.GET("/health", func(c *gin.Context) { c.JSON(http.StatusOK, gin.H{"status": "ok"}) })

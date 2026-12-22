@@ -120,6 +120,22 @@ func TestLoginRateLimited(t *testing.T) {
 	}
 }
 
+func TestLoginRateLimitIgnoresForwardedForHeader(t *testing.T) {
+	app, r, _ := newTestApp(t)
+	app.limiter = &loginLimiter{byIP: map[string]*rate.Limiter{}, limit: 0, burst: 10} // yenilenme yok: zamandan bağımsız test
+	last := 0
+	for i := 0; i < 12; i++ {
+		req := httptest.NewRequest("POST", "/login", strings.NewReader(`{"email":"yok@example.com","password":"yanlis-parola"}`))
+		req.Header.Set("X-Forwarded-For", fmt.Sprintf("198.51.100.%d", i+1)) // her denemede farklı sahte adres
+		w := httptest.NewRecorder()
+		r.ServeHTTP(w, req)
+		last = w.Code
+	}
+	if last != http.StatusTooManyRequests {
+		t.Fatalf("sahte başlıkla sınır aşılmamalı: 429 beklenirdi, gelen %d", last)
+	}
+}
+
 func TestProtectedRoutesRequireValidToken(t *testing.T) {
 	_, r, _ := newTestApp(t)
 	for _, tok := range []string{"", "garbage", "eyJhbGciOiJub25lIn0.e30."} {
