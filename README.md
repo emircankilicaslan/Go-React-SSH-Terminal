@@ -2,7 +2,7 @@
 
 ![CI](https://github.com/emircankilicaslan/Go-React-SSH-Terminal/actions/workflows/ci.yml/badge.svg) ![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-green.svg)
 
-> **English summary:** A web-based SSH terminal built with Go (Gin) and React (xterm.js). Users sign up, save servers and open real SSH sessions in the browser over a WebSocket bridge. Security highlights: JWT auth, AES-256-GCM encrypted stored passwords, single-use WebSocket tickets, trust-on-first-use host key pinning. 15 backend tests, CI on GitHub Actions.
+> **English summary:** A web-based SSH terminal built with Go (Gin) and React (xterm.js). Users sign up, save servers and open real SSH sessions in the browser over a WebSocket bridge. Security highlights: JWT auth, AES-256-GCM encrypted stored passwords, single-use WebSocket tickets, trust-on-first-use host key pinning. 16 backend tests, CI on GitHub Actions.
 
 **Go** ve **React** ile geliştirilmiş, web tabanlı bir SSH terminal istemcisi. Kullanıcılar kayıt olur, sunucularını kaydeder ve tarayıcıda WebSocket köprüsü (xterm.js) üzerinden gerçek SSH oturumları açar.
 
@@ -38,7 +38,7 @@ React + Vite + xterm.js  ──HTTP/JSON──▶  Go (Gin)  ──GORM──▶
 | `backend/connections.go` | Sunucu CRUD (kullanıcıya özel), girdi doğrulama, WebSocket biletleri |
 | `backend/crypto.go` | AES-256-GCM yardımcıları |
 | `backend/ssh.go` | WebSocket ⇄ SSH köprüsü, sunucu anahtarı sabitleme |
-| `backend/app_test.go` | 15 test (kimlik doğrulama, IDOR, şifreleme, biletler, CORS, sunucu anahtarları, yapılandırma) |
+| `backend/app_test.go` | 16 test (kimlik doğrulama, IDOR, şifreleme, biletler, CORS, sunucu anahtarları, yapılandırma) |
 | `frontend/src` | React arayüzü (`App.jsx`, `TerminalComponent.jsx`, `api.js`) |
 
 ## API
