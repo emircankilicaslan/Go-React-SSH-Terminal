@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
 	"io"
 	"net"
@@ -27,6 +28,18 @@ func (a *App) hostKeyCallback(conn *Connection) ssh.HostKeyCallback {
 		}
 		return nil
 	}
+}
+
+// parseWindowSize tarayıcıdan ikili çerçeveyle gelen {"cols":..,"rows":..} iletisini çözer.
+func parseWindowSize(msg []byte) (cols, rows int, ok bool) {
+	var size struct {
+		Cols int `json:"cols"`
+		Rows int `json:"rows"`
+	}
+	if json.Unmarshal(msg, &size) != nil || size.Cols < 1 || size.Cols > 1000 || size.Rows < 1 || size.Rows > 1000 {
+		return 0, 0, false
+	}
+	return size.Cols, size.Rows, true
 }
 
 func (a *App) upgrader() *websocket.Upgrader {
@@ -115,9 +128,16 @@ func (a *App) handleSSHWebSocket(c *gin.Context) {
 	go func() { // tarayıcı -> SSH; tarayıcı kapanınca oturumu da kapat
 		defer session.Close()
 		for {
-			_, msg, err := ws.ReadMessage()
+			kind, msg, err := ws.ReadMessage()
 			if err != nil {
 				return
+			}
+			// Metin çerçevesi tuş girdisi, ikili çerçeve terminal boyutu
+			if kind == websocket.BinaryMessage {
+				if cols, rows, ok := parseWindowSize(msg); ok {
+					_ = session.WindowChange(rows, cols)
+				}
+				continue
 			}
 			if _, err := stdin.Write(msg); err != nil && err != io.EOF {
 				return

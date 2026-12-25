@@ -32,6 +32,15 @@ const TerminalComponent = ({ connectionId, token, onUnauthorized }) => {
         term.open(terminalRef.current);
         fitAddon.fit();
 
+        // Boyut ikili çerçeveyle gider; tuş girdisi metin çerçevesi olarak kalır
+        const sendSize = () => {
+            const socket = socketRef.current;
+            if (socket && socket.readyState === WebSocket.OPEN) {
+                socket.send(new TextEncoder().encode(JSON.stringify({ cols: term.cols, rows: term.rows })));
+            }
+        };
+        term.onResize(sendSize);
+
         term.write('\x1b[33mBağlantı kuruluyor...\x1b[0m\r\n');
 
         request(`/connections/${connectionId}/ticket`, { token, method: 'POST', onUnauthorized })
@@ -42,6 +51,7 @@ const TerminalComponent = ({ connectionId, token, onUnauthorized }) => {
                 socketRef.current = socket;
 
                 socket.onopen = () => {
+                    sendSize();
                     term.write('\r\n\x1b[32m--- WEBSOCKET BAĞLANTISI KURULDU ---\x1b[0m\r\n\r\n');
                 };
                 socket.onmessage = (event) => {

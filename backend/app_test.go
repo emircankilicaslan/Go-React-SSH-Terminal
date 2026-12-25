@@ -343,3 +343,15 @@ func TestLoadConfigRequiresSecrets(t *testing.T) {
 		t.Fatalf("geçerli ayar kabul edilmeli: %v", err)
 	}
 }
+
+func TestParseWindowSize(t *testing.T) {
+	cols, rows, ok := parseWindowSize([]byte(`{"cols":132,"rows":43}`))
+	if !ok || cols != 132 || rows != 43 {
+		t.Fatalf("beklenen 132x43, gelen %dx%d %v", cols, rows, ok)
+	}
+	for _, bad := range []string{``, `ls`, `{}`, `{"cols":0,"rows":10}`, `{"cols":10,"rows":100000}`} {
+		if _, _, ok := parseWindowSize([]byte(bad)); ok {
+			t.Errorf("%q reddedilmeli", bad)
+		}
+	}
+}
